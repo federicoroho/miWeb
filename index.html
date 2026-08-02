@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Federico Rojas Holzer — Project Manager PMP®</title>
+  <meta name="description"
+    content="Project Manager PMP® e Ingeniero en Sistemas Informáticos. Gestión de proyectos ágil, predictiva e híbrida, y transformación digital. Buenos Aires, Argentina.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Federico Rojas Holzer — Project Manager PMP®">
+  <meta property="og:description"
+    content="Project Manager PMP® e Ingeniero en Sistemas Informáticos. Gestión de proyectos ágil, predictiva e híbrida, y transformación digital.">
+  <meta property="og:locale" content="es_AR">
+  <meta name="theme-color" content="#121110">
+
+  <!-- Favicon del logo. El href inicial es el de oscuro (el tema por
+       defecto); el script de abajo lo corrige si el guardado es claro,
+       y main.js lo actualiza en cada cambio del switch. Como el id ya
+       existe acá, ese script puede encontrarlo con getElementById. -->
+  <link rel="icon" id="favicon" href="assets/logo-dark.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Se aplica el tema guardado ANTES de pintar, para que no haya un
+       destello del tema anterior al cargar. Debe quedar acá, en el <head>,
+       sin defer: es la única forma de que corra antes del primer render.
+       Por eso también corrige el favicon acá, no solo data-theme. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          if (saved === "light") {
+            document.getElementById("favicon").href = "assets/logo-light.png";
+          }
+        }
+      } catch (e) { /* modo privado: se queda con el oscuro por defecto */ }
+    })();
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <!-- El logo se resuelve por CSS (--logo-mark), igual que el acento y el
+           resto de la paleta: cambia solo con data-theme, sin JS y sin
+           parpadeo al cargar. Ver .wordmark-logo en styles.css. -->
+      <a class="wordmark" href="#top" aria-label="Federico Rojas Holzer — inicio" data-i18n-attr="aria-label:a11y.home">
+        <span class="wordmark-logo" aria-hidden="true"></span>
+      </a>
+
+      <nav class="nav" aria-label="Principal" data-i18n-attr="aria-label:a11y.nav">
+        <a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a>
+        <a href="#perfil" data-i18n="nav.profile">Perfil</a>
+        <a href="#certificaciones" data-i18n="nav.certs">Certificaciones</a>
+        <a href="#formacion" data-i18n="nav.education">Formación</a>
+        <a href="#contacto" data-i18n="nav.contact">Contacto</a>
+      </nav>
+
+      <!-- Selector de idioma. Para sumar un idioma más: agregá otro botón
+           con su data-lang y el bloque correspondiente en i18n.js. -->
+      <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:a11y.lang">
+        <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="true">ES</button>
+        <span class="lang-sep" aria-hidden="true"></span>
+        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+
+      <!-- Switch de tema. Arranca en oscuro y recuerda la elección. -->
+      <button type="button" class="theme-toggle" aria-label="Cambiar a modo claro"
+        data-i18n-attr="aria-label:a11y.themeToLight">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path
+            d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8Z" />
+        </svg>
+      </button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <!-- ── HERO ───────────────────────────────────────────────────────── -->
+    <section class="hero" id="top">
+      <!-- Aura decorativa de fondo. Para quitarla, borrá este bloque. -->
+      <div class="hero-aura" aria-hidden="true"><span></span><span></span></div>
+
+      <div class="wrap">
+        <p class="eyebrow reveal">
+          <!-- Si no querés señalar disponibilidad, borrá este <span class="status">. -->
+          <span class="status" data-i18n="hero.status">Disponible para nuevos proyectos</span>
+          <span data-i18n="hero.role">Project Manager · Ingeniero en Sistemas · Buenos Aires, Argentina</span>
+        </p>
+        <h1 class="hero-statement reveal" data-i18n="hero.statement">
+          Soy <span class="accent">Federico</span>, Project&nbsp;Manager <span class="nowrap">PMP<sup>®</sup>.</span> <span
+            class="muted">Llevo proyectos complejos desde el problema hasta resultados
+            sostenibles.</span>
+        </h1>
+        <div class="hero-meta reveal">
+          <a class="btn" href="#contacto"><span data-i18n="hero.cta">Trabajemos juntos</span> <span class="arrow"
+              aria-hidden="true">→</span></a>
+          <a class="link" href="https://www.linkedin.com/in/federico-rojas-holzer/" target="_blank"
+            rel="noopener noreferrer" data-i18n="hero.linkedin">Ver LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SOBRE MÍ ───────────────────────────────────────────────────── -->
+    <section class="section" id="sobre-mi">
+      <div class="wrap grid">
+        <div class="col-label col-label-photo">
+          <div class="label-row">
+            <span class="index">01</span>
+            <h2 data-i18n="about.title">Sobre mí</h2>
+          </div>
+
+          <!-- Retrato. Reemplazá assets/federico.jpg por tu foto: cuadrada
+               o casi, mínimo 440 px de lado. Mientras no exista el archivo
+               se muestra un monograma, nunca una imagen rota. -->
+          <figure class="portrait reveal">
+            <img src="assets/federico.jpg" alt="Retrato de Federico Rojas Holzer" data-i18n-attr="alt:a11y.portrait"
+              width="440" height="440" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="col-body">
+          <p class="lede reveal" data-i18n="about.p1">
+            Combino solidez técnica con visión estratégica y foco en la entrega de valor.
+            Aporto una mirada integral a los proyectos: desde entender el problema real
+            hasta sostener los resultados en el tiempo, para la organización y para los equipos.
+          </p>
+          <p class="reveal" data-i18n="about.p2">
+            Trabajo con múltiples stakeholders, facilitando la comunicación, la toma de
+            decisiones y la alineación entre los objetivos de negocio y la ejecución.
+            Creo que los mejores resultados se logran en entornos basados en el respeto,
+            la colaboración y la responsabilidad compartida.
+          </p>
+
+          <ul class="stats reveal">
+            <li>
+              <span class="stat-num">+15</span>
+              <span class="stat-label" data-i18n="about.stat1">años de experiencia profesional</span>
+            </li>
+            <li>
+              <span class="stat-num">+7</span>
+              <span class="stat-label" data-i18n="about.stat2">años gestionando proyectos</span>
+            </li>
+            <li>
+              <span class="stat-num">6</span>
+              <span class="stat-label" data-i18n="about.stat3">certificaciones en gestión y agilidad</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PERFIL PROFESIONAL ─────────────────────────────────────────── -->
+    <section class="section" id="perfil">
+      <div class="wrap grid">
+        <div class="col-label">
+          <span class="index">02</span>
+          <h2 data-i18n="profile.title">Perfil profesional</h2>
+        </div>
+        <div class="col-body">
+          <p class="lede reveal" data-i18n="profile.lede">
+            Gestiono proyectos en entornos ágiles, tradicionales e híbridos, adaptando
+            el enfoque al contexto en lugar de forzar un marco.
+          </p>
+
+          <ol class="entries entries-practice">
+            <li class="entry reveal">
+              <span class="entry-date" data-i18n="profile.k1">Delivery</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="profile.t1">Gestión end-to-end</h3>
+                <p class="entry-desc" data-i18n="profile.d1">
+                  Planificación, seguimiento del progreso, gestión de riesgos y control de
+                  cambios, asegurando el cumplimiento de plazos y la entrega de valor.
+                </p>
+              </div>
+            </li>
+            <li class="entry reveal">
+              <span class="entry-date" data-i18n="profile.k2">Agilidad</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="profile.t2">Ágil, predictivo e híbrido</h3>
+                <p class="entry-desc" data-i18n="profile.d2">
+                  Facilitación de eventos Scrum, gestión del Product Backlog y acompañamiento
+                  a equipos en la adopción de prácticas ágiles adaptadas a sus procesos reales.
+                </p>
+              </div>
+            </li>
+            <li class="entry reveal">
+              <span class="entry-date" data-i18n="profile.k3">Stakeholders</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="profile.t3">Alineación entre negocio y ejecución</h3>
+                <p class="entry-desc" data-i18n="profile.d3">
+                  Punto de contacto entre áreas técnicas y de negocio: definición de alcance,
+                  gestión de expectativas y soporte a la decisión a nivel operativo y directivo.
+                </p>
+              </div>
+            </li>
+            <li class="entry reveal">
+              <span class="entry-date" data-i18n="profile.k4">Transformación</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="profile.t4">Modernización y mejora de procesos</h3>
+                <p class="entry-desc" data-i18n="profile.d4">
+                  Proyectos de transformación digital e infraestructura, con reportes de KPIs
+                  financieros y operativos que respaldan decisiones estratégicas.
+                </p>
+              </div>
+            </li>
+            <li class="entry reveal">
+              <span class="entry-date" data-i18n="profile.k5">Base técnica</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="profile.t5">Ingeniero antes que gestor</h3>
+                <p class="entry-desc" data-i18n="profile.d5">
+                  Entiendo la solución por dentro, y eso mejora la planificación, la estimación
+                  y la conversación con los equipos de desarrollo.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <ul class="tags reveal" aria-label="Áreas de trabajo" data-i18n-attr="aria-label:a11y.tags">
+            <li data-i18n="tag.1">Project Management</li>
+            <li data-i18n="tag.2">Agile Project Management</li>
+            <li data-i18n="tag.3">Hybrid Project Management</li>
+            <li data-i18n="tag.4">Scrum</li>
+            <li data-i18n="tag.5">Gestión de stakeholders</li>
+            <li data-i18n="tag.6">Gestión de riesgos</li>
+            <li data-i18n="tag.7">Transformación digital</li>
+            <li data-i18n="tag.8">KPIs y reporting</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CERTIFICACIONES ────────────────────────────────────────────── -->
+    <section class="section" id="certificaciones">
+      <div class="wrap grid">
+        <div class="col-label">
+          <span class="index">03</span>
+          <h2 data-i18n="certs.title">Certificaciones</h2>
+        </div>
+        <div class="col-body">
+
+          <!-- Credencial destacada. La insignia es la oficial emitida por el PMI
+               vía Credly; no la edites ni le apliques filtros de color. -->
+          <article class="cert cert-featured reveal">
+            <div class="cert-mark cert-mark-img">
+              <img src="assets/pmp-badge.png"
+                alt="Insignia Project Management Professional (PMP)® emitida por el Project Management Institute"
+                data-i18n-attr="alt:a11y.badge" width="132" height="132" loading="lazy" decoding="async">
+            </div>
+            <div class="cert-body">
+              <h3 class="cert-title" data-i18n="certs.pmpTitle">Project Management Professional (PMP)<sup>®</sup></h3>
+              <p class="cert-org" data-i18n="certs.pmpOrg">Project Management Institute</p>
+              <p class="cert-desc" data-i18n="certs.pmpDesc">
+                La certificación de referencia global en dirección de proyectos, que acredita
+                experiencia comprobada en enfoques predictivos, ágiles e híbridos.
+              </p>
+            </div>
+          </article>
+
+          <ul class="cert-list">
+            <li class="cert reveal">
+              <div class="cert-body">
+                <h3 class="cert-title" data-i18n="certs.psm2">Professional Scrum Master™ II (PSM II)</h3>
+                <p class="cert-org">Scrum.org</p>
+              </div>
+            </li>
+            <li class="cert reveal">
+              <div class="cert-body">
+                <h3 class="cert-title" data-i18n="certs.psm1">Professional Scrum Master™ I (PSM I)</h3>
+                <p class="cert-org">Scrum.org</p>
+              </div>
+            </li>
+            <li class="cert reveal">
+              <div class="cert-body">
+                <h3 class="cert-title" data-i18n="certs.pspo">Professional Scrum Product Owner™ I (PSPO I)</h3>
+                <p class="cert-org">Scrum.org</p>
+              </div>
+            </li>
+            <li class="cert reveal">
+              <div class="cert-body">
+                <h3 class="cert-title" data-i18n="certs.pbms">Professional Scrum Product Backlog Management Skills™</h3>
+                <p class="cert-org">Scrum.org</p>
+              </div>
+            </li>
+            <li class="cert reveal">
+              <div class="cert-body">
+                <h3 class="cert-title" data-i18n="certs.pfs">Professional Scrum Facilitation Skills™</h3>
+                <p class="cert-org">Scrum.org</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FORMACIÓN ──────────────────────────────────────────────────── -->
+    <section class="section" id="formacion">
+      <div class="wrap grid">
+        <div class="col-label">
+          <span class="index">04</span>
+          <h2 data-i18n="edu.title">Formación</h2>
+        </div>
+        <div class="col-body">
+          <ol class="entries">
+            <li class="entry reveal">
+              <span class="entry-date">2017</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="edu.t1">Posgrado en Gestión de Proyectos</h3>
+                <p class="entry-org">Universidad Tecnológica Nacional</p>
+              </div>
+            </li>
+            <li class="entry reveal">
+              <span class="entry-date">2015</span>
+              <div class="entry-main">
+                <h3 class="entry-title" data-i18n="edu.t2">Ingeniero en Sistemas Informáticos</h3>
+                <p class="entry-org">Universidad Abierta Interamericana</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CONTACTO ───────────────────────────────────────────────────── -->
+    <section class="section section-contact" id="contacto">
+      <div class="wrap grid">
+        <div class="col-label">
+          <span class="index">05</span>
+          <h2 data-i18n="contact.title">Contacto</h2>
+        </div>
+        <div class="col-body">
+          <p class="lede reveal" data-i18n="contact.lede">
+            ¿Tenés un proyecto en marcha o por arrancar? Escribime y te respondo a la brevedad.
+          </p>
+          <a class="mailto reveal" href="mailto:federico.roho@gmail.com">federico.roho@gmail.com</a>
+          <ul class="social reveal">
+            <li><a class="link" href="https://www.linkedin.com/in/federico-rojas-holzer/" target="_blank"
+                rel="noopener noreferrer" data-i18n="contact.linkedin">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Federico Rojas Holzer</span>
+
+      <ul class="footer-social">
+        <li>
+          <a class="icon-link" href="mailto:federico.roho@gmail.com" aria-label="Escribime un correo"
+            data-i18n-attr="aria-label:a11y.email">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path
+                d="M2 6.75A2.75 2.75 0 0 1 4.75 4h14.5A2.75 2.75 0 0 1 22 6.75v.33l-9.48 5.6a1 1 0 0 1-1.04 0L2 7.08v-.33Z" />
+              <path
+                d="M2 9.28v7.97A2.75 2.75 0 0 0 4.75 20h14.5A2.75 2.75 0 0 0 22 17.25V9.28l-8.46 5a3 3 0 0 1-3.08 0L2 9.28Z" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="icon-link" href="https://www.linkedin.com/in/federico-rojas-holzer/" target="_blank"
+            rel="noopener noreferrer" aria-label="Perfil de LinkedIn" data-i18n-attr="aria-label:a11y.linkedin">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <circle cx="3.9" cy="4.2" r="2.35" />
+              <rect x="1.9" y="8.6" width="4" height="11.9" rx="0.3" />
+              <path
+                d="M8.6 8.6h3.83v1.63h.05c.54-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.66 4.8 6.12v6.21h-4v-5.5c0-1.31-.02-3-1.84-3-1.85 0-2.13 1.44-2.13 2.93v5.57h-4V8.6Z" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+
+      <a class="link" href="#top" data-i18n="footer.top">Volver arriba ↑</a>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="main.js" defer></script>
+</body>
+
+</html>
