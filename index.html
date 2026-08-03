@@ -20,6 +20,13 @@
        y main.js lo actualiza en cada cambio del switch. Como el id ya
        existe acá, ese script puede encontrarlo con getElementById. -->
   <link rel="icon" id="favicon" href="assets/logo-dark.png">
+
+  <!-- Ícono para "Agregar a inicio" / marcadores en iOS y Safari. No cambia
+       con el tema (se usa fuera de la página, no hay JS corriendo), así que
+       lleva fondo blanco opaco fijo — Apple no garantiza buen resultado con
+       transparencia. -->
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
   <link rel="stylesheet" href="styles.css">
 
   <!-- Se aplica el tema guardado ANTES de pintar, para que no haya un
@@ -100,8 +107,8 @@
           <span data-i18n="hero.role">Project Manager · Ingeniero en Sistemas · Buenos Aires, Argentina</span>
         </p>
         <h1 class="hero-statement reveal" data-i18n="hero.statement">
-          Soy <span class="accent">Federico</span>, Project&nbsp;Manager <span class="nowrap">PMP<sup>®</sup>.</span> <span
-            class="muted">Llevo proyectos complejos desde el problema hasta resultados
+          Soy <span class="accent">Federico</span>, Project&nbsp;Manager <span class="nowrap">PMP<sup>®</sup>.</span>
+          <span class="muted">Llevo proyectos complejos desde el problema hasta resultados
             sostenibles.</span>
         </h1>
         <div class="hero-meta reveal">
@@ -343,7 +350,7 @@
           <p class="lede reveal" data-i18n="contact.lede">
             ¿Tenés un proyecto en marcha o por arrancar? Escribime y te respondo a la brevedad.
           </p>
-          <a class="mailto reveal" href="mailto:federico.roho@gmail.com">federico.roho@gmail.com</a>
+          <a class="mailto reveal" href="mailto:talk@federicoroho.com.ar">talk@federicoroho.com.ar</a>
           <ul class="social reveal">
             <li><a class="link" href="https://www.linkedin.com/in/federico-rojas-holzer/" target="_blank"
                 rel="noopener noreferrer" data-i18n="contact.linkedin">LinkedIn</a></li>
@@ -359,7 +366,7 @@
 
       <ul class="footer-social">
         <li>
-          <a class="icon-link" href="mailto:federico.roho@gmail.com" aria-label="Escribime un correo"
+          <a class="icon-link" href="mailto:talk@federicoroho.com.ar" aria-label="Escribime un correo"
             data-i18n-attr="aria-label:a11y.email">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
               <path

@@ -1,0 +1,9 @@
+# Notas personales, no forman parte del sitio público
+README.md
+
+# macOS
+.DS_Store
+
+# Configuración local de Claude Code (rutas y permisos de esta máquina,
+# no forma parte del sitio)
+.claude/
