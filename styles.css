@@ -263,8 +263,8 @@ a {
 }
 .wordmark-logo {
     display: block;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background-image: var(--logo-mark);
     background-size: contain;
@@ -289,9 +289,9 @@ a {
     filter: drop-shadow(0 0 0 transparent);
 }
 .wordmark:hover .wordmark-logo {
-    transform: scale(1.08);
+    transform: scale(1.06);
     /* rgba(var(--accent-rgb), …), no color-mix(): ver la nota en .wordmark-logo. */
-    filter: drop-shadow(0 0 7px rgba(var(--accent-rgb), 0.6));
+    filter: drop-shadow(0 0 9px rgba(var(--accent-rgb), 0.6));
 }
 
 .nav {

@@ -32,9 +32,9 @@ window.DICT = {
     "nav.education": "Formación",
     "nav.contact": "Contacto",
 
-    "hero.status": "Disponible para nuevos proyectos",
+    "hero.status": "Abierto a conectar",
     "hero.role": "Project Manager · Ingeniero en Sistemas · Buenos Aires, Argentina",
-    "hero.statement": "Soy <span class=\"accent\">Federico</span>, Project&nbsp;Manager <span class=\"nowrap\">PMP<sup>®</sup>.</span> <span class=\"muted\">Llevo proyectos complejos desde el problema hasta resultados sostenibles.</span>",
+    "hero.statement": "Soy <span class=\"accent\">Federico Rojas&nbsp;Holzer,</span> Project&nbsp;Manager <span class=\"nowrap\">PMP<sup>®</sup>.</span> <span class=\"muted\">Llevo proyectos complejos desde el problema hasta resultados sostenibles.</span>",
     "hero.cta": "Trabajemos juntos",
     "hero.linkedin": "Ver LinkedIn",
 
@@ -117,9 +117,9 @@ window.DICT = {
     "nav.education": "Education",
     "nav.contact": "Contact",
 
-    "hero.status": "Available for new projects",
+    "hero.status": "Open to connect",
     "hero.role": "Project Manager · Information Systems Engineer · Buenos Aires, Argentina",
-    "hero.statement": "I'm <span class=\"accent\">Federico</span>, a <span class=\"nowrap\">PMP<sup>®</sup></span> Project&nbsp;Manager. <span class=\"muted\">I take complex projects from the problem all the way to lasting results.</span>",
+    "hero.statement": "I'm <span class=\"accent\">Federico Rojas&nbsp;Holzer,</span> a <span class=\"nowrap\">PMP<sup>®</sup></span> Project&nbsp;Manager. <span class=\"muted\">I take complex projects from the problem all the way to lasting results.</span>",
     "hero.cta": "Let's work together",
     "hero.linkedin": "View LinkedIn",
 

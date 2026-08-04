@@ -8,12 +8,50 @@
   <meta name="description"
     content="Project Manager PMP® e Ingeniero en Sistemas Informáticos. Gestión de proyectos ágil, predictiva e híbrida, y transformación digital. Buenos Aires, Argentina.">
 
+  <link rel="canonical" href="https://federicoroho.com.ar/">
+
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://federicoroho.com.ar/">
   <meta property="og:title" content="Federico Rojas Holzer — Project Manager PMP®">
   <meta property="og:description"
     content="Project Manager PMP® e Ingeniero en Sistemas Informáticos. Gestión de proyectos ágil, predictiva e híbrida, y transformación digital.">
   <meta property="og:locale" content="es_AR">
+  <meta property="og:image" content="https://federicoroho.com.ar/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Federico Rojas Holzer — Project Manager PMP®">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#121110">
+
+  <!-- Datos estructurados (schema.org Person). No se traduce con el resto del
+       sitio: Google indexa el HTML servido, que siempre es este por defecto
+       (español), independientemente del idioma que el visitante elija con JS
+       después. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Federico Rojas Holzer",
+    "jobTitle": "Project Manager, PMP®",
+    "url": "https://federicoroho.com.ar/",
+    "image": "https://federicoroho.com.ar/assets/federico.jpg",
+    "email": "mailto:federico.roho@gmail.com",
+    "sameAs": [
+      "https://www.linkedin.com/in/federico-rojas-holzer/"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Buenos Aires",
+      "addressCountry": "AR"
+    },
+    "knowsAbout": [
+      "Project Management",
+      "Agile Project Management",
+      "Scrum",
+      "Digital Transformation"
+    ]
+  }
+  </script>
 
   <!-- Favicon del logo. El href inicial es el de oscuro (el tema por
        defecto); el script de abajo lo corrige si el guardado es claro,
@@ -68,7 +106,7 @@
         <a href="#contacto" data-i18n="nav.contact">Contacto</a>
       </nav>
 
-      <!-- Selector de idioma. Para sumar un idioma más: agregá otro botón
+      <!-- Selector de idioma. Para sumar un idioma más: agregar otro botón
            con su data-lang y el bloque correspondiente en i18n.js. -->
       <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:a11y.lang">
         <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="true">ES</button>
@@ -97,17 +135,16 @@
   <main id="main">
     <!-- ── HERO ───────────────────────────────────────────────────────── -->
     <section class="hero" id="top">
-      <!-- Aura decorativa de fondo. Para quitarla, borrá este bloque. -->
+
       <div class="hero-aura" aria-hidden="true"><span></span><span></span></div>
 
       <div class="wrap">
         <p class="eyebrow reveal">
-          <!-- Si no querés señalar disponibilidad, borrá este <span class="status">. -->
-          <span class="status" data-i18n="hero.status">Disponible para nuevos proyectos</span>
           <span data-i18n="hero.role">Project Manager · Ingeniero en Sistemas · Buenos Aires, Argentina</span>
         </p>
         <h1 class="hero-statement reveal" data-i18n="hero.statement">
-          Soy <span class="accent">Federico</span>, Project&nbsp;Manager <span class="nowrap">PMP<sup>®</sup>.</span>
+          Soy <span class="accent">Federico Rojas&nbsp;Holzer,</span> Project&nbsp;Manager <span
+            class="nowrap">PMP<sup>®</sup>.</span>
           <span class="muted">Llevo proyectos complejos desde el problema hasta resultados
             sostenibles.</span>
         </h1>
@@ -129,9 +166,6 @@
             <h2 data-i18n="about.title">Sobre mí</h2>
           </div>
 
-          <!-- Retrato. Reemplazá assets/federico.jpg por tu foto: cuadrada
-               o casi, mínimo 440 px de lado. Mientras no exista el archivo
-               se muestra un monograma, nunca una imagen rota. -->
           <figure class="portrait reveal">
             <img src="assets/federico.jpg" alt="Retrato de Federico Rojas Holzer" data-i18n-attr="alt:a11y.portrait"
               width="440" height="440" loading="lazy" decoding="async">
@@ -257,8 +291,6 @@
         </div>
         <div class="col-body">
 
-          <!-- Credencial destacada. La insignia es la oficial emitida por el PMI
-               vía Credly; no la edites ni le apliques filtros de color. -->
           <article class="cert cert-featured reveal">
             <div class="cert-mark cert-mark-img">
               <img src="assets/pmp-badge.png"
