@@ -29,7 +29,6 @@ window.DICT = {
     "nav.about": "Sobre mí",
     "nav.profile": "Perfil",
     "nav.certs": "Certificaciones",
-    "nav.education": "Formación",
     "nav.contact": "Contacto",
 
     "hero.status": "Abierto a conectar",
@@ -82,11 +81,7 @@ window.DICT = {
     "certs.pspo": "Professional Scrum Product Owner™ I (PSPO I)",
     "certs.pbms": "Professional Scrum Product Backlog Management Skills™",
     "certs.pfs": "Professional Scrum Facilitation Skills™",
-
-    "edu.title": "Formación",
-    "edu.t1": "Posgrado en Gestión de Proyectos",
-    "edu.t2": "Ingeniero en Sistemas Informáticos",
-    "edu.t3": "Analista de Sistemas",
+    "certs.posgrado": "Posgrado en Gestión de Proyectos",
 
     "contact.title": "Contacto",
     "contact.lede": "¿Tenés un proyecto en marcha o por arrancar? Escribime y te respondo a la brevedad.",
@@ -114,7 +109,6 @@ window.DICT = {
     "nav.about": "About",
     "nav.profile": "Profile",
     "nav.certs": "Certifications",
-    "nav.education": "Education",
     "nav.contact": "Contact",
 
     "hero.status": "Open to connect",
@@ -167,11 +161,7 @@ window.DICT = {
     "certs.pspo": "Professional Scrum Product Owner™ I (PSPO I)",
     "certs.pbms": "Professional Scrum Product Backlog Management Skills™",
     "certs.pfs": "Professional Scrum Facilitation Skills™",
-
-    "edu.title": "Education",
-    "edu.t1": "Postgraduate Programme in Project Management",
-    "edu.t2": "Information Systems Engineering degree",
-    "edu.t3": "Systems Analyst degree",
+    "certs.posgrado": "Postgraduate Programme in Project Management",
 
     "contact.title": "Contact",
     "contact.lede": "Got a project underway or about to start? Drop me a line and I'll get back to you shortly.",
