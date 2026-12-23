@@ -2,7 +2,8 @@
 
 ## logo-light.png / logo-dark.png
 
-El isotipo de la barra de navegación y el favicon (la marca en forma de "F").
+El favicon de la pestaña (la marca en forma de "F"). El logo que se ve dentro de
+la página es un trazo vectorial, no estos archivos: ver `LOGO` en `main.js`.
 Los dos salen del mismo archivo fuente que me pasaste con fondo transparente:
 
 - `logo-light.png` — trazo **negro** sobre transparente. Tema claro.
@@ -12,8 +13,7 @@ Los dos salen del mismo archivo fuente que me pasaste con fondo transparente:
 
 Ambos están recortados de forma ajustada alrededor de la marca (con un margen
 de ~33%), no es el archivo original de 1024×1024 tal cual — ese tiene mucho
-aire alrededor y a tamaño de barra de navegación (32px) se vería como una
-mancha ilegible. Cuál de los dos se usa depende del tema activo del sitio, no
+aire alrededor y al tamaño de una pestaña se vería como una mancha ilegible. Cuál de los dos se usa depende del tema activo del sitio, no
 del sistema operativo — ver "El logo y el favicon" en el README.
 
 Si reemplazás el logo por otra versión: partí siempre de un archivo con fondo
@@ -25,8 +25,8 @@ transparencia, tiene que conservarse el canal alfa.
 ## logo-square-light.png / logo-square-dark.png
 
 Las variantes cuadradas de 1024×1024 con **fondo opaco** (blanco y negro
-respectivamente) que me pasaste junto con la transparente. El sitio no las usa
-—ni la barra ni el favicon admiten ese recuadro—, quedan guardadas acá para
+respectivamente) que me pasaste junto con la transparente. El sitio no las usa,
+quedan guardadas acá para
 otros usos donde la transparencia no sirve: foto de perfil de LinkedIn,
 GitHub, WhatsApp Business, ícono de una app, etc.
 
@@ -39,25 +39,21 @@ en este ícono puntual, así que ahí sí conviene forzar un fondo sólido. No
 cambia con el tema del sitio: se usa fuera de la página, sin JavaScript
 corriendo, así que queda fijo.
 
-## federico.jpg — falta cargarla
+## federico.jpg
 
-El retrato de la sección "Sobre mí". **Todavía no está**: guardá tu foto acá con
-ese nombre exacto y aparece sola, sin tocar una línea de código.
-
-    assets/federico.jpg
-
-Mientras el archivo no exista se muestra un monograma "FR" — nunca el icono de
-imagen rota.
+El retrato de la sección "Sobre mí". Para cambiarlo, reemplazá el archivo con el
+mismo nombre.
 
 Recomendaciones para la foto:
 
 - Cuadrada o casi. Si no lo es, se recorta centrada.
-- Mínimo 440 px de lado; con 800 px alcanza y sobra. Más grande solo hace que la
+- Mínimo 880 px de lado (se muestra a 440 y las pantallas retina piden el doble).
+  Con 1000 px alcanza y sobra. Más grande solo hace que la
   página cargue más lento.
 - Se muestra **en blanco y negro**, y recupera el color al pasar el mouse. El
   filtro está en el CSS (`.portrait img`), así que subí la foto en color: el
   archivo original queda intacto y el efecto se revierte borrando una línea.
-- El encuadre está fijado en `object-position: center 32%` para que la cara
+- El encuadre está fijado en `object-position: center 30%` para que la cara
   quede en el tercio superior del círculo. Si tu foto tiene otra composición,
   ajustá ese porcentaje.
 - También sirve `.png` o `.webp`: cambiá la extensión en el `<img>` del HTML.
@@ -72,5 +68,15 @@ recortar, deformar ni adaptarla a la paleta del sitio. Si necesitás reemplazarl
 descargá el archivo nuevo desde tu cuenta de Credly y guardalo con este mismo
 nombre — el sitio la toma automáticamente.
 
-Se muestra a `clamp(104px, 13vw, 132px)` con `object-fit: contain`, sin caja ni
-fondo, porque el badge ya es una forma cerrada.
+Se muestra a `clamp(170px, 24vw, 310px)`, sin caja, y se inclina apenas con el
+mouse (un giro en perspectiva; el archivo no se deforma).
+
+## og-image.png
+
+La imagen que aparece al compartir el link en LinkedIn o WhatsApp (1200×630). Es
+una captura de la portada: si cambia el titular, hay que volver a generarla.
+
+## fonts/
+
+`mona-sans-latin.woff2`: Mona Sans, variable en peso y ancho, solo caracteres
+latinos. Licencia abierta SIL OFL — `OFL.txt` tiene que quedar junto al archivo.

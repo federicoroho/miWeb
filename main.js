@@ -1,192 +1,116 @@
-/* Interacciones mínimas: idioma, revelado al hacer scroll, borde del header,
-   barra de progreso y año del footer. */
+/* Comportamiento del sitio: idioma, tema, el hilo que recorre la página,
+   el enredo de la portada, las placas de Perfil y el punto de la barra.
+   Sin dependencias. */
 
 (function () {
   "use strict";
 
-  // Año actual en el footer
-  var year = document.getElementById("year");
-  if (year) year.textContent = String(new Date().getFullYear());
-
+  var root = document.documentElement;
+  var DICT = window.DICT || {};
+  var NARROW = 860; // mismo corte que el @media de styles.css
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ── Idioma ──────────────────────────────────────────────────────
-     El contenido vive en i18n.js. Acá solo se vuelca al DOM, se guarda
-     la preferencia y se actualizan los metadatos de la página.
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+  function smooth(a, b, v) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
+
+  // Año actual en el footer
+  $("#year").textContent = String(new Date().getFullYear());
+
+  /* ── Placas en perspectiva ───────────────────────────────────────
+     Una por área de Perfil, en el mismo orden que la lista: la última
+     ("Base técnica") es la que sostiene a las demás.
      ─────────────────────────────────────────────────────────────── */
 
-  var DICT = window.DICT || {};
+  var ART = [
+    // Delivery: un cronograma
+    '<path d="M-78-52H10M-40-18H52M-6 16H78M-62 50H24"/>',
+    // Agilidad: un ciclo que vuelve a empezar
+    '<path d="M-34-34a48 48 0 1 1-12 50M-34-34v-34M-34-34h-34"/><circle class="solid" r="11" cx="6"/>',
+    // Stakeholders: un punto de contacto entre varios
+    '<path d="M-56-50L0 0L58-44M0 0L-50 56M0 0L56 54"/><circle class="solid" r="19"/>' +
+      '<circle class="solid" cx="-56" cy="-50" r="12"/><circle class="solid" cx="58" cy="-44" r="12"/>' +
+      '<circle class="solid" cx="-50" cy="56" r="12"/><circle class="solid" cx="56" cy="54" r="12"/>',
+    // Transformación: indicadores en alza
+    '<path d="M-74 64H76"/><rect class="solid" x="-66" y="16" width="26" height="36" rx="4"/>' +
+      '<rect class="solid" x="-24" y="-12" width="26" height="64" rx="4"/>' +
+      '<rect class="solid" x="18" y="-56" width="26" height="108" rx="4"/>',
+    // Base técnica: </>
+    '<path d="M-26-44L-74 0L-26 44M26-44L74 0L26 44M10-62L-10 62"/>'
+  ];
+  var ISO = "matrix(.866 .5 -.866 .5 0 0)";
+
+  function slab(cls, y) {
+    return '<g transform="translate(0 ' + y + ')"><rect class="' + cls + '" transform="' + ISO +
+      '" x="-116" y="-116" width="232" height="232" rx="26"/></g>';
+  }
+
+  $(".stack svg").innerHTML = ART.map(function (art, i) {
+    // El espesor son varias copias apiladas; la tapa va al final
+    var side = [18, 15, 12, 9, 6, 3].map(function (y) { return slab("plate-side", y); }).join("");
+    return '<g class="plate" data-i="' + i + '">' + side + slab("plate-top", 0) +
+      '<g class="plate-art" transform="' + ISO + '">' + art + "</g></g>";
+  }).reverse().join(""); // se pinta de abajo hacia arriba
+
+  var plates = $$(".plate");
+  var entries = $$(".entry");
+  var activeEntry = -1;
+
+  function setActiveEntry(n) {
+    if (n === activeEntry) return;
+    activeEntry = n;
+    plates.forEach(function (plate) {
+      var i = Number(plate.dataset.i);
+      // Las que están por encima de la activa se levantan y la dejan ver
+      plate.style.transform = "translate(240px," + (130 + i * 46 + (i >= n ? 148 : 0)) + "px)";
+      plate.classList.toggle("is-active", i === n);
+    });
+    entries.forEach(function (entry, i) { entry.classList.toggle("is-active", i === n); });
+  }
+  setActiveEntry(0);
+
+  /* ── Cinta ───────────────────────────────────────────────────────
+     Se duplica la lista para que el giro sea continuo. La copia no se
+     anuncia a los lectores de pantalla.
+     ─────────────────────────────────────────────────────────────── */
+
+  var track = $(".ribbon-track");
+  var copy = track.firstElementChild.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  track.appendChild(copy);
+  track.classList.add("is-looped");
+
+  /* ── Idioma ──────────────────────────────────────────────────────
+     El contenido vive en i18n.js. Acá se vuelca al DOM, se guarda la
+     preferencia y se actualizan los metadatos de la página.
+     ─────────────────────────────────────────────────────────────── */
+
   var LOCALES = { es: "es_AR", en: "en_US" };
-  var STORAGE_KEY = "lang";
+  var LANG_KEY = "lang";
+
+  function store(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* modo privado */ }
+  }
+  function recall(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
 
   function setMetaTag(attr, name, value) {
     var el = document.head.querySelector("meta[" + attr + '="' + name + '"]');
     if (el) el.setAttribute("content", value);
   }
 
-  function applyLang(lang) {
-    var d = DICT[lang];
-    if (!d) return;
+  /* Envuelve cada palabra en un <span>, tocando solo los nodos de texto para
+     conservar el marcado interno. Corta en espacio común: \s incluiría el
+     &nbsp; y rompería justo lo que ese espacio mantiene unido. */
+  function splitWords(el, cls) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], i = 0;
+    while (walker.nextNode()) nodes.push(walker.currentNode);
 
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n");
-      if (!(key in d)) return;
-      el.innerHTML = d[key];
-      // El texto se reemplazó: hay que volver a partirlo en palabras
-      el.classList.remove("has-words");
-      el.style.removeProperty("--step");
-    });
-
-    // Atributos traducibles: data-i18n-attr="alt:clave, aria-label:clave"
-    document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
-      el.getAttribute("data-i18n-attr").split(",").forEach(function (pair) {
-        var sep = pair.indexOf(":");
-        if (sep < 0) return;
-        var attr = pair.slice(0, sep).trim();
-        var key = pair.slice(sep + 1).trim();
-        if (key in d) el.setAttribute(attr, d[key]);
-      });
-    });
-
-    document.documentElement.lang = lang;
-    document.title = d["meta.title"];
-    setMetaTag("name", "description", d["meta.description"]);
-    setMetaTag("property", "og:title", d["meta.title"]);
-    setMetaTag("property", "og:description", d["meta.description"]);
-    setMetaTag("property", "og:locale", LOCALES[lang] || lang);
-
-    document.querySelectorAll(".lang-btn").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
-    });
-
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* modo privado */ }
-  }
-
-  function initialLang() {
-    var saved;
-    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* modo privado */ }
-    if (saved && DICT[saved]) return saved;
-    var nav = (navigator.language || "es").toLowerCase();
-    return nav.indexOf("es") === 0 ? "es" : "en";
-  }
-
-  applyLang(initialLang());
-
-  /* ── Tema ────────────────────────────────────────────────────────
-     El oscuro es el predeterminado y vive en el CSS (:root), así que
-     el sitio ya arranca oscuro. Un script en el <head> aplica el tema
-     guardado antes de pintar; acá solo se sincronizan el switch, la
-     barra del navegador y la persistencia.
-     ─────────────────────────────────────────────────────────────── */
-
-  var THEME_KEY = "theme";
-  var THEME_COLOR = { dark: "#121110", light: "#fcfaf7" };
-  var themeBtn = document.querySelector(".theme-toggle");
-  var favicon = document.getElementById("favicon");
-
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    setMetaTag("name", "theme-color", THEME_COLOR[theme]);
-
-    // El logo del navbar se resuelve solo por CSS (--logo-mark); el favicon
-    // de la pestaña no es parte del DOM estilizable, así que a ese sí hay
-    // que actualizarle el href a mano en cada cambio de tema.
-    if (favicon) favicon.href = "assets/logo-" + theme + ".png";
-
-    if (themeBtn) {
-      // La etiqueta nombra la acción, no el estado: en oscuro ofrece pasar a claro
-      var key = theme === "dark" ? "a11y.themeToLight" : "a11y.themeToDark";
-      themeBtn.setAttribute("data-i18n-attr", "aria-label:" + key);
-      var d = DICT[document.documentElement.lang];
-      if (d && key in d) themeBtn.setAttribute("aria-label", d[key]);
-    }
-
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* modo privado */ }
-  }
-
-  applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
-    });
-  }
-
-  /* ── Revelado palabra por palabra ────────────────────────────────
-     Cada palabra pasa a ser un <span class="w"> inline-block que entra
-     desde abajo con un desfase progresivo. Se parten solo los nodos de
-     texto, así que el marcado interno (<span class="accent">, <sup>,
-     enlaces) queda intacto y conserva sus estilos.
-     ─────────────────────────────────────────────────────────────── */
-
-  var WORD_TARGETS = [
-    ".hero-statement",
-    ".col-label .index",
-    ".col-label h2",
-    ".lede",
-    "#sobre-mi .col-body > p",
-    ".entry-date",
-    ".entry-title",
-    ".entry-org",
-    ".entry-desc",
-    ".cert-list .cert-title",
-    ".cert-list .cert-org",
-    ".mailto"
-  ].join(",");
-
-  /* Al volverse inline-block, cada palabra crea un punto de corte de línea
-     donde el texto original no lo tenía: la coma tras un <span>, el punto
-     después de "PMP®". Se agrupan las piezas que en el original iban pegadas
-     (sin espacio en medio) para que sigan viajando juntas. */
-  function groupUnbreakable(parent) {
-    var run = [];
-
-    function flush() {
-      if (run.length > 1) {
-        var group = document.createElement("span");
-        group.className = "w-group";
-        parent.insertBefore(group, run[0]);
-        run.forEach(function (node) { group.appendChild(node); });
-      }
-      run = [];
-    }
-
-    [].slice.call(parent.childNodes).forEach(function (node) {
-      if (node.nodeType === 3 && /^[ \t\r\n]+$/.test(node.nodeValue)) {
-        flush();          // hay espacio: acá sí se puede cortar
-        return;
-      }
-      if (node.nodeType === 3 || node.nodeType === 1) {
-        run.push(node);
-        return;
-      }
-      flush();
-    });
-
-    flush();
-  }
-
-  function groupUnbreakableAll(root) {
-    groupUnbreakable(root);
-    root.querySelectorAll("*").forEach(function (el) {
-      if (el.classList.contains("w") || el.classList.contains("w-group")) return;
-      groupUnbreakable(el);
-    });
-  }
-
-  function splitIntoWords(root) {
-    // Ya está partido (p. ej. un bloque sin traducción tras cambiar de idioma)
-    if (root.classList.contains("has-words")) return false;
-
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-    textNodes.forEach(function (node) {
-      if (!node.nodeValue.trim()) return;
+    nodes.forEach(function (node) {
       var frag = document.createDocumentFragment();
-      // Se corta solo en espacio normal: \s incluiría el &nbsp; (U+00A0) y
-      // partirlo crearía justo el punto de quiebre que el nbsp debe evitar.
       node.nodeValue.split(/([ \t\r\n]+)/).forEach(function (part) {
         if (!part) return;
         if (/^[ \t\r\n]+$/.test(part)) {
@@ -194,215 +118,404 @@
           return;
         }
         var span = document.createElement("span");
-        span.className = "w";
+        if (cls) span.className = cls;
+        span.style.setProperty("--i", i++);
         span.textContent = part;
         frag.appendChild(span);
       });
       node.parentNode.replaceChild(frag, node);
     });
-
-    // Marcas sueltas (®, ™) que viven en su propio elemento y no en un nodo de texto
-    root.querySelectorAll("sup, sub").forEach(function (el) {
-      if (!el.querySelector(".w")) el.classList.add("w");
-    });
-
-    groupUnbreakableAll(root);
-
-    var words = root.querySelectorAll(".w");
-    if (!words.length) return false;
-
-    // Escalón adaptativo: el bloque entero nunca tarda más de ~700ms en arrancar
-    var step = Math.min(26, Math.max(8, Math.round(700 / words.length)));
-    root.style.setProperty("--step", step + "ms");
-    words.forEach(function (el, i) { el.style.setProperty("--i", i); });
-
-    root.classList.add("has-words");
-    // Si el bloque ya se fundía entero, se desactiva para no duplicar la animación
-    var block = root.closest(".reveal");
-    if (block) block.classList.add("reveal-off");
-    return true;
   }
 
-  var observer = null;
+  function applyLang(lang) {
+    var d = DICT[lang];
+    if (!d) return;
 
-  function splitAll() {
-    if (reduceMotion) return;
-    document.querySelectorAll(WORD_TARGETS).forEach(function (el) {
-      if (!splitIntoWords(el)) return;
-      if (observer) observer.observe(el);
-      else if (!("IntersectionObserver" in window)) el.classList.add("is-visible");
+    $$("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key in d) el.innerHTML = d[key];
     });
-  }
 
-  var revealables = document.querySelectorAll(".reveal");
-
-  // Revelado progresivo al entrar en viewport
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    splitAll();
-    revealables.forEach(function (el) { el.classList.add("is-visible"); });
-    document.querySelectorAll(".has-words").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
-  } else {
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
-
-    revealables.forEach(function (el) { observer.observe(el); });
-    splitAll();
-  }
-
-  // Cambio de idioma: se vuelca el texto nuevo y se rearma el revelado.
-  // Los bloques que ya estaban a la vista se muestran de una, sin volver
-  // a esperar al observer.
-  document.querySelectorAll(".lang-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var lang = btn.dataset.lang;
-      if (document.documentElement.lang === lang) return;
-
-      applyLang(lang);
-      splitAll();
-
-      document.querySelectorAll(".has-words").forEach(function (el) {
-        var box = el.getBoundingClientRect();
-        if (box.top < window.innerHeight && box.bottom > 0) {
-          el.classList.add("is-visible");
-          if (observer) observer.unobserve(el);
-        }
+    // Atributos traducibles: data-i18n-attr="alt:clave, aria-label:clave"
+    $$("[data-i18n-attr]").forEach(function (el) {
+      el.getAttribute("data-i18n-attr").split(",").forEach(function (pair) {
+        var parts = pair.split(":");
+        var key = (parts[1] || "").trim();
+        if (key in d) el.setAttribute(parts[0].trim(), d[key]);
       });
     });
-  });
 
-  // Hairline bajo el header una vez que la página se despega del tope
-  var header = document.querySelector(".site-header");
-  if (header) {
-    var sentinel = document.createElement("div");
-    sentinel.setAttribute("aria-hidden", "true");
-    sentinel.style.cssText = "position:absolute;top:0;height:1px;width:1px;";
-    document.body.prepend(sentinel);
+    root.lang = lang;
+    document.title = d["meta.title"];
+    setMetaTag("name", "description", d["meta.description"]);
+    setMetaTag("property", "og:title", d["meta.title"]);
+    setMetaTag("property", "og:description", d["meta.description"]);
+    setMetaTag("property", "og:locale", LOCALES[lang] || lang);
 
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        header.classList.toggle("is-stuck", !entries[0].isIntersecting);
-      }).observe(sentinel);
+    $$(".lang-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+    });
+
+    if (!reduceMotion) {
+      splitWords($(".hero-statement"), "w");
+      $$(".lights").forEach(function (el) { splitWords(el); });
     }
+    store(LANG_KEY, lang);
   }
 
-  // Si todavía no está la foto, se saca el <img> y queda el monograma
-  // del CSS. Nunca se muestra el icono de imagen rota.
-  var portrait = document.querySelector(".portrait img");
-  if (portrait) {
-    portrait.addEventListener("error", function () { portrait.remove(); });
+  function initialLang() {
+    var saved = recall(LANG_KEY);
+    if (saved && DICT[saved]) return saved;
+    return (navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en";
   }
 
-  /* ── Indicador de sección en la barra ────────────────────────────
-     Un único punto que se desliza de un ítem a otro según la sección
-     que estás mirando. Se ubica sobre .nav, que es position: relative.
+  /* ── Tema ────────────────────────────────────────────────────────
+     El oscuro es el predeterminado y vive en :root. Un script en el
+     <head> aplica el guardado antes de pintar; acá se sincronizan el
+     switch, el favicon, la barra del navegador y la persistencia.
      ─────────────────────────────────────────────────────────────── */
 
-  var nav = document.querySelector(".nav");
-  var navLinks = [], navDot = null, currentLink = null;
+  var THEME_COLOR = { dark: "#121110", light: "#fcfaf7" };
+  var themeBtn = $(".theme-toggle");
+  var favicon = $("#favicon");
+  var ink = {}; // colores que usa el canvas, que no entiende var()
 
-  if (nav) {
-    navLinks = [].slice.call(nav.querySelectorAll('a[href^="#"]'))
-      .map(function (link) {
-        return { link: link, section: document.querySelector(link.getAttribute("href")) };
-      })
-      .filter(function (item) { return item.section; });
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    setMetaTag("name", "theme-color", THEME_COLOR[theme]);
+    if (favicon) favicon.href = "assets/logo-" + theme + ".png";
 
-    if (navLinks.length) {
-      navDot = document.createElement("span");
-      navDot.className = "nav-dot";
-      navDot.setAttribute("aria-hidden", "true");
-      nav.appendChild(navDot);
-    }
+    // La etiqueta nombra la acción, no el estado: en oscuro ofrece pasar a claro
+    var key = theme === "dark" ? "a11y.themeToLight" : "a11y.themeToDark";
+    themeBtn.setAttribute("data-i18n-attr", "aria-label:" + key);
+    var d = DICT[root.lang];
+    if (d && key in d) themeBtn.setAttribute("aria-label", d[key]);
+
+    var css = getComputedStyle(root);
+    ink.accent = css.getPropertyValue("--accent-rgb").trim();
+    ink.text = css.getPropertyValue("--text-rgb").trim();
+
+    store("theme", theme);
+    wake();
   }
 
-  function activeIndex() {
-    // Línea de referencia a un tercio de la pantalla: una sección cuenta
-    // como "actual" cuando su comienzo ya pasó ese punto.
-    // -1 significa "ninguna": estás en el hero y el punto no se muestra.
-    var line = window.scrollY + window.innerHeight * 0.34;
-    var index = -1;
-    navLinks.forEach(function (item, i) {
-      if (item.section.offsetTop <= line) index = i;
+  themeBtn.addEventListener("click", function () {
+    var next = root.dataset.theme === "light" ? "dark" : "light";
+    if (!document.startViewTransition || reduceMotion) { applyTheme(next); return; }
+
+    // El tema nuevo se abre en círculo desde el centro del botón
+    var box = themeBtn.getBoundingClientRect();
+    var x = box.left + box.width / 2, y = box.top + box.height / 2;
+    var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(function () { applyTheme(next); }).ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + r + "px at " + x + "px " + y + "px)"] },
+        { duration: 750, easing: "cubic-bezier(.65,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(function () { /* transición interrumpida: el tema ya cambió */ });
+  });
+
+  /* ── El hilo ─────────────────────────────────────────────────────
+     measure() lee dónde quedó cada cosa y arma el recorrido:
+     portada → rodea el retrato → cruza a la izquierda → baja por el
+     margen → entra en Contacto y dibuja el logo.
+     ─────────────────────────────────────────────────────────────── */
+
+  // El logo en un solo trazo, sin levantar el lápiz (coordenadas del PNG de 512)
+  var LOGO = [[148, 160], [148, 396], [198, 424], [198, 258], [370, 150], [276, 92],
+              [148, 160], [364, 268], [301, 310], [203, 260]];
+
+  // Polilínea con las esquinas redondeadas, la misma geometría del logo
+  function rounded(points, radius) {
+    var d = "M" + points[0];
+    for (var i = 1; i < points.length - 1; i++) {
+      var a = points[i - 1], b = points[i], c = points[i + 1];
+      var u = Math.hypot(a[0] - b[0], a[1] - b[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      var k = Math.min(radius, u / 2, v / 2);
+      if (!k) continue;
+      d += "L" + [b[0] + (a[0] - b[0]) / u * k, b[1] + (a[1] - b[1]) / u * k] +
+           "Q" + b + " " + [b[0] + (c[0] - b[0]) / v * k, b[1] + (c[1] - b[1]) / v * k];
+    }
+    return d + "L" + points[points.length - 1];
+  }
+
+  $(".wordmark .stroke").setAttribute("d", rounded(LOGO, 20));
+
+  var guide = $(".thread-guide"), live = $(".thread-live");
+  var tip = $(".thread-tip"), halo = $(".thread-halo");
+  var signature = $(".signature .stroke");
+  var contact = $("#contacto"), hero = $("#top"), canvas = $(".hero-canvas");
+
+  var threadLen = 0, threadNow = -1, threadMap = [];
+  var signLen = 0, signNow = 0;
+  var threadX = 0, axisY = 0; // dónde el enredo de la portada se vuelve hilo
+
+  function box(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+  }
+
+  function measure() {
+    var face = box($(".portrait")), profile = box($("#perfil"));
+    var end = box(contact), cv = box(canvas);
+    var rail = Math.max(9, box($("#perfil .wrap")).x - 24);
+    var R = face.w / 2 + 15, cy = face.y + face.h / 2;
+
+    threadX = face.x + face.w / 2 + R;
+    axisY = cv.h * 0.56;
+    var startY = cv.y + axisY, crossY = profile.y + 10;
+
+    var d = rounded([[threadX - 90, startY], [threadX, startY], [threadX, cy]], 34) +
+      "A" + R + "," + R + " 0 1 1 " + threadX + "," + (cy - 0.1) + // vuelta al retrato
+      rounded([[threadX, cy], [threadX, crossY], [rail, crossY], [rail, end.y + 4]], 34).replace(/^M[^L]+/, "");
+    guide.setAttribute("d", d);
+    live.setAttribute("d", d);
+    threadLen = live.getTotalLength();
+    live.style.strokeDasharray = threadLen;
+
+    // Tabla altura → longitud, para que la punta acompañe al scroll
+    threadMap = [];
+    for (var i = 0, top = 0; i <= 500; i++) {
+      var len = threadLen * i / 500;
+      top = Math.max(top, live.getPointAtLength(len).y);
+      threadMap.push([top, len]);
+    }
+
+    // Contacto: el mismo hilo, ahora firmando
+    var slot = box($(".signature-slot"));
+    var k = slot.w / 232, ox = slot.x - end.x, oy = slot.y - end.y;
+    var logo = LOGO.map(function (p) { return [ox + (p[0] - 142) * k, oy + (p[1] - 86) * k]; });
+    var turnY = innerWidth <= NARROW ? oy - 6 : Math.max(24, oy * 0.45);
+    signature.setAttribute("d", rounded(
+      [[rail, 0], [rail, turnY], [logo[0][0], turnY]].concat(logo.slice(1)), 20 * k));
+    signature.style.strokeWidth = Math.max(3, 8.4 * k);
+    signLen = signature.getTotalLength();
+    signature.style.strokeDasharray = signLen;
+
+    sizeCanvas();
+    wake();
+  }
+
+  /* ── Portada: del enredo a una sola línea ────────────────────────
+     Cada hebra es una curva cuya amplitud cae a cero a medida que
+     avanza. El scroll y el mouse la ordenan todavía más.
+     ─────────────────────────────────────────────────────────────── */
+
+  var ctx = canvas.getContext("2d"), cw = 0, ch = 0;
+  var born = performance.now();
+  var mouseX = -9999, mouseGoal = 0, mouseNow = 0;
+
+  function sizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = canvas.clientWidth;
+    ch = canvas.clientHeight;
+    canvas.width = cw * dpr;
+    canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var STRANDS = [];
+  (function () {
+    function rnd(i, n) { var v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
+    for (var i = 0; i < 22; i++) {
+      STRANDS.push({
+        a: rnd(i, 1) * 6.28, b: rnd(i, 2) * 6.28, c: rnd(i, 3) * 6.28,
+        f: 7 + rnd(i, 4) * 9, g: 9 + rnd(i, 5) * 12,
+        size: 0.55 + rnd(i, 6) * 0.6, speed: 0.12 + rnd(i, 7) * 0.2
+      });
+    }
+  })();
+
+  function drawHero(now) {
+    ctx.clearRect(0, 0, cw, ch);
+    var secs = reduceMotion ? 9 : (now - born) / 1000;
+    var intro = smooth(0, 2.6, secs);
+    var scrolled = clamp(window.scrollY / (innerHeight * 0.8), 0, 1);
+    var knot = 1.25 - 0.57 * intro - 0.5 * scrolled; // hasta dónde llega el enredo (0–1)
+    var end = threadX - 88, span = end + 120;
+    var ampY = Math.min(ch * 0.4, 170), ampX = Math.min(cw * 0.12, 170);
+
+    var stop = clamp(knot, 0.12, 1);
+    var paint = ctx.createLinearGradient(0, 0, end, 0);
+    paint.addColorStop(0, "rgba(" + ink.text + ",.5)");
+    paint.addColorStop(stop * 0.55, "rgba(" + ink.accent + ",.6)");
+    paint.addColorStop(stop, "rgba(" + ink.accent + ",.95)");
+    paint.addColorStop(1, "rgba(" + ink.accent + ",1)");
+    ctx.strokeStyle = paint;
+    ctx.lineJoin = "round";
+
+    STRANDS.forEach(function (s, n) {
+      ctx.lineWidth = n % 7 === 0 ? 2.6 : 1.15;
+      ctx.beginPath();
+      for (var i = 0; i <= 150; i++) {
+        var u = i / 150, w = secs * s.speed, base = -120 + u * span;
+        var A = 1 - smooth(knot * 0.18, knot, u);
+        A *= A * 0.4 + 0.6;
+        A *= 1 - 0.88 * mouseNow * Math.exp(-((base - mouseX) * (base - mouseX)) / 26000);
+        var x = base + A * ampX * s.size * (Math.sin(u * s.f * 2.1 + s.a + w) + 0.5 * Math.sin(u * s.g * 2.6 + s.c - w * 1.3));
+        var y = axisY + A * ampY * s.size * (Math.cos(u * s.g * 1.7 + s.b + w * 1.2) + 0.45 * Math.sin(u * s.f * 3.1 + s.a - w));
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
     });
-    // Al final de la página gana siempre la última, aunque sea corta
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      index = navLinks.length - 1;
-    }
-    return index;
+
+    // La línea ya ordenada, que sigue como hilo en el SVG
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(" + ink.accent + "," + intro + ")";
+    ctx.beginPath();
+    ctx.moveTo(end * clamp(knot, 0.1, 1), axisY);
+    ctx.lineTo(end, axisY);
+    ctx.stroke();
   }
 
-  function clearCurrent() {
-    if (!currentLink) return;
-    currentLink.classList.remove("is-current");
-    currentLink.removeAttribute("aria-current");
-    currentLink = null;
-  }
+  hero.addEventListener("pointermove", function (e) {
+    mouseX = e.clientX;
+    mouseGoal = e.clientY > innerHeight * 0.42 ? 1 : 0.35;
+  });
+  hero.addEventListener("pointerleave", function () { mouseGoal = 0; });
 
-  function updateNavDot() {
-    if (!navDot || !nav.offsetParent) return;   // oculto en móvil: no hay nada que medir
+  /* ── Punto de la barra ───────────────────────────────────────────
+     Marca la última sección cuyo comienzo pasó el 34% de la pantalla.
+     En la portada no hay ninguna activa y el punto se apaga.
+     ─────────────────────────────────────────────────────────────── */
 
-    var index = activeIndex();
+  var dot = $(".nav-dot");
+  var navItems = $$(".nav a").map(function (link) {
+    return { link: link, section: $(link.getAttribute("href")) };
+  });
 
-    // En el hero no hay sección activa: el punto se apaga, pero conserva su
-    // última posición para volver a aparecer en su lugar, sin saltos.
-    if (index < 0) {
-      navDot.classList.add("is-off");
-      clearCurrent();
-      return;
-    }
+  function updateNav(atEnd) {
+    var current = -1;
+    navItems.forEach(function (item, i) {
+      if (item.section.getBoundingClientRect().top <= innerHeight * 0.34) current = i;
+    });
+    if (atEnd) current = navItems.length - 1;
 
-    var item = navLinks[index];
-    if (!item) return;
-
-    navDot.classList.remove("is-off");
-
-    var x = item.link.offsetLeft + item.link.offsetWidth / 2 - navDot.offsetWidth / 2;
-    navDot.style.setProperty("--x", Math.round(x) + "px");
-    navDot.classList.add("is-ready");
-
-    if (currentLink !== item.link) {
-      clearCurrent();
-      item.link.classList.add("is-current");
-      item.link.setAttribute("aria-current", "true");
-      currentLink = item.link;
+    navItems.forEach(function (item, i) {
+      item.link.classList.toggle("is-current", i === current);
+      if (i === current) item.link.setAttribute("aria-current", "true");
+      else item.link.removeAttribute("aria-current");
+    });
+    dot.style.opacity = current < 0 ? 0 : 1;
+    if (current >= 0) {
+      var a = navItems[current].link;
+      dot.style.transform = "translateX(" + (a.offsetLeft + a.offsetWidth / 2 - 2.5) + "px)";
     }
   }
 
-  // Barra de progreso de lectura
-  var progress = document.querySelector(".progress");
+  /* ── Bucle ───────────────────────────────────────────────────────
+     Un solo requestAnimationFrame para todo. Se duerme cuando no queda
+     nada por mover, y lo despiertan el scroll, el tema o un cambio de
+     tamaño: con la página quieta no consume batería.
+     ─────────────────────────────────────────────────────────────── */
 
-  var ticking = false;
-  function onScroll() {
-    if (progress) {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = max > 0 ? window.scrollY / max : 0;
-      progress.style.setProperty("--p", Math.min(1, Math.max(0, ratio)).toFixed(4));
-    }
-    updateNavDot();
-    ticking = false;
+  var frame = 0, last = 0, ready = false;
+
+  function wake() {
+    if (ready && !frame) frame = requestAnimationFrame(tick);
   }
 
-  window.addEventListener("scroll", function () {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(onScroll);
-  }, { passive: true });
+  // Acerca un valor a su meta al mismo ritmo en pantallas de 60 y de 120 Hz
+  function approach(value, goal, tau, dt, eps) {
+    if (reduceMotion || Math.abs(goal - value) < eps) return goal;
+    return value + (goal - value) * (1 - Math.exp(-dt / tau));
+  }
 
-  window.addEventListener("resize", onScroll, { passive: true });
-  onScroll();
+  function tick(now) {
+    frame = 0;
+    var dt = Math.min(64, now - last || 16);
+    last = now;
+    var vh = innerHeight, y = window.scrollY;
+    var atEnd = y + vh >= root.scrollHeight - 3;
+    var heroOnScreen = y < hero.offsetHeight;
 
-  // El texto de la barra cambia de ancho al cambiar de idioma: hay que
-  // volver a medir dónde cae el punto.
-  document.querySelectorAll(".lang-btn").forEach(function (btn) {
+    mouseNow = approach(mouseNow, mouseGoal, 270, dt, 0.002);
+    if (heroOnScreen) drawHero(now);
+
+    // Hilo: la punta va al 68% de la altura de la pantalla
+    var goal = 0;
+    for (var i = 0; i < threadMap.length && threadMap[i][0] <= y + vh * 0.68; i++) goal = threadMap[i][1];
+    var contactBox = contact.getBoundingClientRect();
+    if (reduceMotion || contactBox.top < vh * 0.5) goal = threadLen;
+    threadNow = threadNow < 0 ? goal : approach(threadNow, goal, 188, dt, 0.4);
+    live.style.strokeDashoffset = Math.max(0, threadLen - threadNow);
+    var p = live.getPointAtLength(threadNow);
+    var showTip = threadNow > 8 && threadNow < threadLen - 8;
+    [tip, halo].forEach(function (c) {
+      c.setAttribute("cx", p.x);
+      c.setAttribute("cy", p.y);
+      c.style.opacity = showTip ? 1 : 0;
+    });
+
+    // Firma: se completa siempre al llegar al final de la página
+    var signGoal = atEnd ? 1 : clamp((vh - contactBox.top) / Math.min(contactBox.height, vh) * 1.15 - 0.2, 0, 1);
+    if (reduceMotion) signGoal = 1;
+    signNow = approach(signNow, signGoal, 270, dt, 0.001);
+    signature.style.strokeDashoffset = signLen * (1 - signNow);
+
+    // Placa del área que se está leyendo
+    var line = vh * (innerWidth <= NARROW ? 0.62 : 0.55), active = 0;
+    entries.forEach(function (entry, i) { if (entry.getBoundingClientRect().top < line) active = i; });
+    setActiveEntry(active);
+
+    // Párrafos que se encienden palabra por palabra
+    if (!reduceMotion) {
+      lights.forEach(function (el) {
+        var r = el.getBoundingClientRect(), words = el.children;
+        var k = clamp((vh * 0.86 - r.top) / (vh * 0.38 + r.height * 0.5), 0, 1);
+        for (var i = 0; i < words.length; i++) words[i].classList.toggle("on", i < k * words.length);
+      });
+    }
+
+    updateNav(atEnd);
+
+    var moving = threadNow !== goal || signNow !== signGoal || mouseNow !== mouseGoal;
+    if (!reduceMotion && (heroOnScreen || moving)) wake();
+  }
+
+  var lights = $$(".lights");
+
+  /* ── Mouse: insignia con volumen y botón magnético ───────────── */
+
+  if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
+    var card = $(".cert-featured"), btn = $(".btn");
+
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", x * 100 + "%");
+      card.style.setProperty("--my", y * 100 + "%");
+      card.style.setProperty("--ry", (x - 0.5) * 34 + "deg");
+      card.style.setProperty("--rx", (0.5 - y) * 28 + "deg");
+    });
+    card.addEventListener("pointerleave", function () { card.removeAttribute("style"); });
+
+    btn.addEventListener("pointermove", function (e) {
+      var r = btn.getBoundingClientRect();
+      btn.style.transform = "translate(" + (e.clientX - r.left - r.width / 2) * 0.18 + "px," +
+        (e.clientY - r.top - r.height / 2) * 0.3 + "px)";
+    });
+    btn.addEventListener("pointerleave", function () { btn.style.transform = ""; });
+  }
+
+  /* ── Arranque ────────────────────────────────────────────────── */
+
+  applyLang(initialLang());
+  applyTheme(root.dataset.theme === "light" ? "light" : "dark");
+  ready = true;
+  measure();
+
+  $$(".lang-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      requestAnimationFrame(updateNavDot);
+      if (btn.dataset.lang === root.lang) return;
+      applyLang(btn.dataset.lang);
+      measure(); // en otro idioma los textos ocupan otro lugar
     });
   });
+
+  window.addEventListener("scroll", wake, { passive: true });
+  window.addEventListener("resize", measure, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe($("#main"));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 })();
