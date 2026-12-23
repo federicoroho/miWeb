@@ -693,11 +693,10 @@ sup {
     display: flex;
     width: max-content;
 }
+/* Sin pausa al pasar el mouse, a propósito: al hacer scroll es la cinta la
+   que pasa por debajo del cursor, y parecía que se trababa. */
 .ribbon-track.is-looped {
     animation: slide 46s linear infinite;
-}
-.ribbon:hover .ribbon-track {
-    animation-play-state: paused;
 }
 @keyframes slide {
     to {
