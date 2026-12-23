@@ -66,7 +66,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
   <link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <!-- Subir el número de ?v= (en los tres archivos) cada vez que cambie
+       alguno: Cloudflare y los navegadores guardan copia por 4 horas, y así
+       todos reciben la versión nueva. Los otros dos están al final del body. -->
+  <link rel="stylesheet" href="styles.css?v=2">
 
   <!-- Se aplica el tema guardado ANTES de pintar, para que no haya un
        destello del tema anterior al cargar. Debe quedar acá, en el <head>,
@@ -338,8 +341,8 @@
     </section>
   </main>
 
-  <script src="i18n.js"></script>
-  <script src="main.js" defer></script>
+  <script src="i18n.js?v=2"></script>
+  <script src="main.js?v=2" defer></script>
 </body>
 
 </html>
