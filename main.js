@@ -525,17 +525,39 @@
   /* ── Mouse: insignia con volumen y botón magnético ───────────── */
 
   if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-    var card = $(".cert-featured"), btn = $(".btn");
+    var card = $(".cert-featured"), badge = $(".cert-featured img"), btn = $(".btn");
+
+    // La insignia mira al cursor. Se mide desde su propio centro (con el mouse
+    // encima queda de frente) y gira sobre un solo eje, así no se tuerce.
+    // Valores: inclinación en x e y (grados) y posición del resplandor (%).
+    var REST = [0, 0, 18, 30], TILT = 13;
+    var look = REST.slice(), lookGoal = REST, lookFrame = 0, lookLast = 0;
+
+    function lookTick(now) {
+      var dt = Math.min(64, now - lookLast || 16);
+      lookLast = now;
+      look = look.map(function (v, i) { return approach(v, lookGoal[i], 130, dt, 0.02); });
+      var angle = Math.hypot(look[0], look[1]);
+      badge.style.transform = angle
+        ? "perspective(1000px) rotate3d(" + -look[1] / angle + "," + look[0] / angle + ",0," + angle + "deg)" : "";
+      card.style.setProperty("--mx", look[2] + "%");
+      card.style.setProperty("--my", look[3] + "%");
+      lookFrame = look.some(function (v, i) { return v !== lookGoal[i]; }) ? requestAnimationFrame(lookTick) : 0;
+    }
+    function lookAt(goal) {
+      lookGoal = goal;
+      if (lookFrame) return;
+      lookLast = performance.now();
+      lookFrame = requestAnimationFrame(lookTick);
+    }
 
     card.addEventListener("pointermove", function (e) {
-      var r = card.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", x * 100 + "%");
-      card.style.setProperty("--my", y * 100 + "%");
-      card.style.setProperty("--ry", (x - 0.5) * 34 + "deg");
-      card.style.setProperty("--rx", (0.5 - y) * 28 + "deg");
+      var r = card.getBoundingClientRect(), b = badge.getBoundingClientRect();
+      var dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;
+      var k = TILT / (Math.hypot(dx, dy) + 160); // cerca responde más; lejos se va frenando
+      lookAt([dx * k, dy * k, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]);
     });
-    card.addEventListener("pointerleave", function () { card.removeAttribute("style"); });
+    card.addEventListener("pointerleave", function () { lookAt(REST); });
 
     btn.addEventListener("pointermove", function (e) {
       var r = btn.getBoundingClientRect();

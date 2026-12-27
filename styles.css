@@ -730,7 +730,8 @@ sup {
     padding-block: clamp(90px, 12vw, 170px);
 }
 
-/* El resplandor (--mx, --my) y la inclinación (--rx, --ry) siguen al mouse */
+/* El resplandor (--mx, --my) sigue al mouse; la inclinación de la insignia
+   la pone main.js */
 .cert-featured {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -742,7 +743,6 @@ sup {
     background:
         radial-gradient(520px circle at var(--mx, 18%) var(--my, 30%), rgba(var(--accent-rgb), 0.26), transparent 70%),
         var(--bg-soft);
-    perspective: 900px;
 }
 /* La insignia es marca registrada del PMI: no recolorear, ni aplicarle
    filtros de color. */
@@ -750,8 +750,7 @@ sup {
     width: clamp(170px, 24vw, 310px);
     height: auto;
     filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.42));
-    transform: rotateY(var(--ry, -10deg)) rotateX(var(--rx, 6deg));
-    transition: transform 0.5s var(--ease);
+    will-change: transform;
 }
 .cert-featured h3 {
     font-size: clamp(1.7rem, 3.9vw, 3.3rem);
