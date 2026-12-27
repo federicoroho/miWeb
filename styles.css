@@ -419,15 +419,15 @@ sup {
     flex-direction: column;
     min-height: max(100vh, 760px);
     min-height: max(100svh, 760px);
-    overflow: hidden;
-    overflow: clip;
+    overflow-x: clip; /* solo a los costados: el enredo sigue por debajo de la portada */
 }
+/* El alto y la posición vertical los pone measure() en main.js */
 .hero-canvas {
     position: absolute;
     left: 0;
-    bottom: 0;
     width: 100%;
-    height: 46%;
+    height: 0;
+    pointer-events: none;
 }
 .hero .wrap {
     padding-top: clamp(112px, 15vh, 170px);
@@ -944,10 +944,6 @@ sup {
         min-height: max(100vh, 700px);
         min-height: max(100svh, 700px);
     }
-    .hero-canvas {
-        height: 40%;
-    }
-
     .about-grid {
         grid-template-columns: minmax(0, 1fr);
     }

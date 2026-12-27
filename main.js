@@ -249,6 +249,7 @@
   var threadLen = 0, threadNow = -1, threadMap = [];
   var signLen = 0, signNow = 0;
   var threadX = 0, axisY = 0; // dónde el enredo de la portada se vuelve hilo
+  var HOOK = 112; // tramo del hilo que ya se ve sin hacer scroll: llega a la primera curva
 
   function box(el) {
     var r = el.getBoundingClientRect();
@@ -257,13 +258,24 @@
 
   function measure() {
     var face = box($(".portrait")), profile = box($("#perfil"));
-    var end = box(contact), cv = box(canvas);
+    var end = box(contact), top = box(hero);
     var rail = Math.max(9, box($("#perfil .wrap")).x - 24);
     var R = face.w / 2 + 15, cy = face.y + face.h / 2;
 
     threadX = face.x + face.w / 2 + R;
-    axisY = cv.h * 0.56;
-    var startY = cv.y + axisY, crossY = profile.y + 10;
+    var phone = innerWidth <= 600;
+    // Al medio píxel: la línea de 3 px cae justa y no se nota la unión lienzo–SVG
+    var startY = Math.floor(top.y + top.h * (phone ? 0.824 : 0.765)) + 0.5, crossY = profile.y + 10;
+
+    // El enredo entra completo en la portada (en el celular, hasta donde empieza
+    // "Sobre mí"), y el lienzo mide justo eso para arriba y para abajo: así
+    // ninguna hebra queda cortada.
+    var floor = phone ? box($("#sobre-mi .wrap")).y - 14 : top.y + top.h - 6;
+    var reach = Math.floor(Math.min(285, floor - startY)) + 0.5;
+    ampY = (reach - 3) / REACH;
+    axisY = reach;
+    canvas.style.top = startY - top.y - reach + "px";
+    canvas.style.height = reach * 2 + "px";
 
     var d = rounded([[threadX - 90, startY], [threadX, startY], [threadX, cy]], 34) +
       "A" + R + "," + R + " 0 1 1 " + threadX + "," + (cy - 0.1) + // vuelta al retrato
@@ -275,10 +287,10 @@
 
     // Tabla altura → longitud, para que la punta acompañe al scroll
     threadMap = [];
-    for (var i = 0, top = 0; i <= 500; i++) {
+    for (var i = 0, low = 0; i <= 500; i++) {
       var len = threadLen * i / 500;
-      top = Math.max(top, live.getPointAtLength(len).y);
-      threadMap.push([top, len]);
+      low = Math.max(low, live.getPointAtLength(len).y);
+      threadMap.push([low, len]);
     }
 
     // Contacto: el mismo hilo, ahora firmando
@@ -301,7 +313,8 @@
      avanza. El scroll y el mouse la ordenan todavía más.
      ─────────────────────────────────────────────────────────────── */
 
-  var ctx = canvas.getContext("2d"), cw = 0, ch = 0;
+  var ctx = canvas.getContext("2d"), cw = 0, ch = 0, ampY = 0;
+  var REACH = 1.15 * 1.45; // lo máximo que se aleja una hebra del eje, en amplitudes
   var born = performance.now();
   var mouseX = -9999, mouseGoal = 0, mouseNow = 0;
 
@@ -333,7 +346,7 @@
     var scrolled = clamp(window.scrollY / (innerHeight * 0.8), 0, 1);
     var knot = 1.25 - 0.57 * intro - 0.5 * scrolled; // hasta dónde llega el enredo (0–1)
     var end = threadX - 88, span = end + 120;
-    var ampY = Math.min(ch * 0.4, 170), ampX = Math.min(cw * 0.12, 170);
+    var ampX = Math.min(cw * 0.12, 170);
 
     var stop = clamp(knot, 0.12, 1);
     var paint = ctx.createLinearGradient(0, 0, end, 0);
@@ -347,15 +360,20 @@
     STRANDS.forEach(function (s, n) {
       ctx.lineWidth = n % 7 === 0 ? 2.6 : 1.15;
       ctx.beginPath();
-      for (var i = 0; i <= 150; i++) {
-        var u = i / 150, w = secs * s.speed, base = -120 + u * span;
+      var px = 0, py = 0;
+      for (var i = 0; i <= 200; i++) {
+        var u = i / 200, w = secs * s.speed, base = -120 + u * span;
         var A = 1 - smooth(knot * 0.18, knot, u);
         A *= A * 0.4 + 0.6;
         A *= 1 - 0.88 * mouseNow * Math.exp(-((base - mouseX) * (base - mouseX)) / 26000);
         var x = base + A * ampX * s.size * (Math.sin(u * s.f * 2.1 + s.a + w) + 0.5 * Math.sin(u * s.g * 2.6 + s.c - w * 1.3));
         var y = axisY + A * ampY * s.size * (Math.cos(u * s.g * 1.7 + s.b + w * 1.2) + 0.45 * Math.sin(u * s.f * 3.1 + s.a - w));
-        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        // Curva por los puntos medios: sin quiebres entre un punto y el siguiente
+        if (i) ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); else ctx.moveTo(x, y);
+        px = x;
+        py = y;
       }
+      ctx.lineTo(px, py);
       ctx.stroke();
     });
 
@@ -428,7 +446,7 @@
     last = now;
     var vh = innerHeight, y = window.scrollY;
     var atEnd = y + vh >= root.scrollHeight - 3;
-    var heroOnScreen = y < hero.offsetHeight;
+    var heroOnScreen = canvas.getBoundingClientRect().bottom > 0;
 
     mouseNow = approach(mouseNow, mouseGoal, 270, dt, 0.002);
     if (heroOnScreen) drawHero(now);
@@ -437,6 +455,7 @@
     var goal = 0;
     for (var i = 0; i < threadMap.length && threadMap[i][0] <= y + vh * 0.68; i++) goal = threadMap[i][1];
     var contactBox = contact.getBoundingClientRect();
+    if (now - born > 1500) goal = Math.max(goal, HOOK); // la línea de la portada nunca queda suelta
     if (reduceMotion || contactBox.top < vh * 0.5) goal = threadLen;
     threadNow = threadNow < 0 ? goal : approach(threadNow, goal, 188, dt, 0.4);
     live.style.strokeDashoffset = Math.max(0, threadLen - threadNow);
